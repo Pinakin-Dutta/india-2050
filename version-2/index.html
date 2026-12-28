@@ -3,7 +3,7 @@
 <title>India 2050, version 2</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..100,300..800&family=Anek+Bangla:wght@400..800&family=Anek+Devanagari:wght@400..800&family=Anek+Gujarati:wght@400..800&family=Anek+Kannada:wght@400..800&family=Anek+Tamil:wght@400..800&family=Anek+Telugu:wght@400..800&display=swap">
-<style>:root{color-scheme:light;--hot:#b5341f;--ink:#17231f;--mut:#52605a;--rule:#d5dbd4;--soft:#e9ede8;--pine:#1d4a40;--pale:#9fb9ae;--find:#b5341f;--good:#2f6b45;--sun:#eab03c;--part:#8a5208;--line:rgba(23,35,31,.16);--halo:#fff;--stone:#e8edea;--glass:rgba(249,250,247,.5);--rim:rgba(255,255,255,.6);--fog:rgba(249,250,247,.94);--on:#fff;--key:rgba(255,255,255,.55);--w:402px}
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2034%2034%22%3E%3Cpath%20fill%3D%22%231d4a40%22%20d%3D%22M3.14%209L7.76%2011.67L7.76%2017L12.38%2019.67L12.38%2025L17%2027.67L17%2033L3.14%2025Z%22/%3E%3Cpath%20fill%3D%22%233f7d6b%22%20d%3D%22M21.62%203.67L7.76%2011.67L7.76%2017L21.62%209Z%22/%3E%3Cpath%20fill%3D%22%233f7d6b%22%20d%3D%22M26.24%2011.67L12.38%2019.67L12.38%2025L26.24%2017Z%22/%3E%3Cpath%20fill%3D%22%233f7d6b%22%20d%3D%22M30.86%2019.67L17%2027.67L17%2033L30.86%2025Z%22/%3E%3Cpath%20fill%3D%22%23eab03c%22%20d%3D%22M17%201L21.62%203.67L7.76%2011.67L3.14%209Z%22/%3E%3Cpath%20fill%3D%22%23eab03c%22%20d%3D%22M21.62%209L26.24%2011.67L12.38%2019.67L7.76%2017Z%22/%3E%3Cpath%20fill%3D%22%23eab03c%22%20d%3D%22M26.24%2017L30.86%2019.67L17%2027.67L12.38%2025Z%22/%3E%3C/svg%3E"><style>:root{color-scheme:light;--hot:#b5341f;--ink:#17231f;--mut:#52605a;--rule:#d5dbd4;--soft:#e9ede8;--pine:#1d4a40;--pale:#9fb9ae;--find:#b5341f;--good:#2f6b45;--sun:#eab03c;--part:#8a5208;--line:rgba(23,35,31,.16);--halo:#fff;--stone:#e8edea;--glass:rgba(249,250,247,.5);--rim:rgba(255,255,255,.6);--fog:rgba(249,250,247,.94);--on:#fff;--key:rgba(255,255,255,.55);--w:402px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body,button,input{font-family:"Anek Latin","Anek Devanagari","Anek Gujarati","Anek Tamil","Anek Bangla","Anek Kannada","Anek Telugu","Helvetica Neue",Arial,sans-serif}
@@ -16,7 +16,7 @@ a{color:inherit;text-underline-offset:2px}.muted,.small,.fine{color:var(--mut)}.
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* language, brand */
 #top{position:absolute;z-index:30;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 24px;height:60px;pointer-events:none}#top>*{pointer-events:auto}
-.brand{display:flex;gap:10px;align-items:center;cursor:pointer;line-height:1.2}.brand .logo{width:32px;height:32px;line-height:0}.brand .logo svg{width:100%;height:100%}.brand b{display:block;font-size:17px}.brand span{font-size:13px;color:var(--mut)}
+.brand{display:flex;gap:10px;align-items:center;cursor:pointer;line-height:1.2}.brand .logo{width:44px;height:44px;line-height:0}.brand .logo svg{width:100%;height:100%}.brand b{display:block;font-size:17px}.brand span{font-size:13px;color:var(--mut)}
 [data-view=city] .brand,[data-view=coal] .brand{display:none}[data-view=city] #top,[data-view=coal] #top{justify-content:flex-end}
 .langs{display:flex;gap:13px}.langs button{padding:6px 0;font-size:14px;color:var(--mut);border-bottom:1px solid transparent}.langs button.on{color:var(--ink);border-color:var(--ink)}[data-view=city] #top,[data-view=coal] #top{top:16px;right:16px;left:auto;padding:0 20px;height:58px}
 /* map page */
@@ -10144,7 +10144,7 @@ window.COAL = {"name": "North Chirimiri", "state": "Chhattisgarh", "lat": 23.21,
   /* ---------- boot ---------- */
   function header() {
     const hd = $('#top'); hd.innerHTML = '';
-    hd.append(h('div', { class: 'brand', onclick: () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} stopPlay(); renderMap(); } }, svg('logo', '<circle cx="17" cy="17" r="17" fill="#1d4a40"/><circle cx="17" cy="15" r="7" fill="#eab03c"/><path d="M3 21h6v-5h5v5h3v-8h5v8h3v-4h4v4h2a17 17 0 0 1-28 0z" fill="#fff"/>', 34), h('div', {}, h('b', {}, t().title), h('span', {}, t().sub))),
+    hd.append(h('div', { class: 'brand', onclick: () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} stopPlay(); renderMap(); } }, svg('logo', '<path fill="#1d4a40" d="M3.14 9L7.76 11.67L7.76 17L12.38 19.67L12.38 25L17 27.67L17 33L3.14 25Z"/><path fill="#3f7d6b" d="M21.62 3.67L7.76 11.67L7.76 17L21.62 9Z"/><path fill="#3f7d6b" d="M26.24 11.67L12.38 19.67L12.38 25L26.24 17Z"/><path fill="#3f7d6b" d="M30.86 19.67L17 27.67L17 33L30.86 25Z"/><path fill="#eab03c" d="M17 1L21.62 3.67L7.76 11.67L3.14 9Z"/><path fill="#eab03c" d="M21.62 9L26.24 11.67L12.38 19.67L7.76 17Z"/><path fill="#eab03c" d="M26.24 17L30.86 19.67L17 27.67L12.38 25Z"/>', 34), h('div', {}, h('b', {}, t().title), h('span', {}, t().sub))),
       h('div', { class: 'langs' }, h('button', { class: lang === 'en' ? 'on' : '', onclick: () => setLang('en') }, 'English'), h('button', { class: lang === 'hi' ? 'on' : '', onclick: () => setLang('hi') }, 'हिन्दी')));
   }
   function opening() {
