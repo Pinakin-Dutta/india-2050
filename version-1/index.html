@@ -382,16 +382,20 @@ blockquote{border:0!important;padding-left:0!important}.conf{background:none!imp
 .nudge{animation:nudge .32s ease-out}@keyframes nudge{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}}
 .step.no{opacity:.4;cursor:not-allowed}.pace .lv-steps{grid-template-columns:1fr 1fr}[data-view=city] .lever.pace .lv-note{min-height:0;flex-direction:row;flex-wrap:wrap;gap:0 7px}
 .citylist button .stars,.stars{color:#1d4a40;letter-spacing:.06em;font-size:15px}.citylist li.ok button:hover .stars{color:#fff}
-.cockpit .goals .left{display:block;text-align:right;font-size:12px;color:var(--muted);line-height:1.2}
 .win{position:absolute;z-index:12;left:50%;top:96px;transform:translateX(-50%);width:340px;max-width:calc(100% - 24px);box-sizing:border-box;padding:18px 22px 20px;border-radius:var(--r);background:#fff;color:#17231f;text-align:center;box-shadow:0 10px 34px rgba(15,28,24,.3);animation:win .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes win{from{opacity:0;transform:translate(-50%,14px)}}
 .win .stars{font-size:30px;line-height:1.1}.win h3{font-size:22px;font-weight:700;font-stretch:86%;margin:4px 0 6px}.win p{margin:0;font-size:15px}.win .mut{color:#52605a;margin-top:2px}.win .x{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer}
 .wacts{display:flex;gap:8px;justify-content:center;margin-top:14px}.wacts .step{border-radius:var(--r)!important;padding:9px 14px;font-size:14px;white-space:nowrap;cursor:pointer}
 @media (max-width:640px){[data-game="1"] .pts{left:8px;right:8px;top:8px;width:auto;padding:7px 11px 8px}.win{position:fixed;top:auto;bottom:14px;z-index:60}.cityhead .modes{margin-left:0}.modes button,.wacts .step{padding:11px 14px}[data-game="1"] .hud{display:none}}
 @media (prefers-reduced-motion:reduce){.win,.nudge{animation:none}}
-.cockpit .goals .gv{text-align:right}
 @media (min-width:1100px) and (min-height:560px) and (max-height:799px){[data-view=city] .levers{gap:4px}[data-view=city] .lever{padding:3px 10px}[data-view=city] .lever .lv-steps{margin:3px 0 2px}[data-view=city] .lever .lv-note{min-height:30px}}
 .brand .logo{width:42px;height:42px}
+.gl{list-style:none;margin:0;padding:0}.gl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:3px 0;border-top:1px solid var(--hr,#dfe4dd);font-size:13px;line-height:1.25}.gl li:first-child{border-top:0}.gl b{font-weight:600}.gl em{font-style:normal;font-weight:600;color:var(--muted);white-space:nowrap}.gl .good em,.pr .good{color:#2f6b45}.gl .bad em,.pr .bad{color:var(--find)}.gl span{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;white-space:nowrap}.cockpit .ph h3{margin:0}.ph span{font-size:12px;color:var(--muted)}.pr{display:grid;grid-template-columns:106px minmax(16px,1fr) 34px 38px;gap:0 6px;align-items:center;font-size:12.5px;line-height:17px;white-space:nowrap}.pr b,.pr em{text-align:right;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.pr em{color:var(--muted)}.pt{position:relative;height:8px}.pt i{position:absolute;inset:0 auto 0 0;background:#1d4a40}.pt .no{background:#17231f;opacity:.17}
+@media (max-width:1099px){.gl li,.pr{font-size:14px}.pr{line-height:23px;grid-template-columns:124px minmax(16px,1fr) 40px 46px}}
+@media (min-width:1100px) and (max-height:799px){.cockpit .card.cc{flex-basis:186px}.cockpit .gl li{padding:1px 0 2px;line-height:1.2}.cockpit .pr{line-height:15px}.cockpit .kpi{padding-top:8px!important;padding-bottom:8px!important}}
+@media (min-width:1100px) and (max-height:699px){.cockpit{gap:4px!important}.cockpit .legend{line-height:1.3}.cockpit .verdict{margin-top:0!important}}
+@media (min-width:1100px){.cockpit .card.bd{flex:none;display:block;container-type:normal}}
 
 /* ---- the city runs under the panels, and the panels are glass ---- */
 @media (min-width:1100px) and (min-height:560px){
@@ -10252,7 +10256,26 @@ window.COAL = {"name": "North Chirimiri", "state": "Chhattisgarh", "lat": 23.21,
     return GAMES[c.key] = { goals, min, pts: min + 1 };
   }
   function scoreGoals(c, goals, s) { return goals.map(g => { const got = M.compute(c, D.nat, s, g.y).total / c.base - 1; return Object.assign({}, g, { got, ok: got <= Math.max(g.red, -.9) + 1e-9 }); }); }
-  const goalName = (c, g) => g.id === 'plan' ? tr2("Plan's path ", 'योजना की राह ') + pct(g.red) : g.id === 'base' ? tr2(`Below ${c.baseYear}`, `${c.baseYear} से कम`) : `${t().target} ${pct(g.red)}`;
+  // a goal in plain words: what to do, the most that may be left, and what your choices leave
+  const mt2 = v => fmt(Math.max(0, v), 2) + tr2(' Mt', ' मि.टन');
+  const goalName = (c, g) => g.id === 'plan' ? tr2("Match the city's own plan", 'शहर की योजना जितना') : g.id === 'base' ? tr2(`Stay below ${c.baseYear}`, `${c.baseYear} से कम`)
+    : (g.id ? '' : g.y + ': ') + (g.red <= -1 ? tr2('net zero', 'नेट ज़ीरो') : tr2(`${g.id ? 'Cut' : 'cut'} ${Math.round(-g.red * 100)}% from ${c.baseYear}`, `${c.baseYear} से ${Math.round(-g.red * 100)}% कम`));
+  function goalList(c, goals) {
+    return h('ol', { class: 'gl' }, goals.map(g => { const most = mt2((1 + Math.max(g.red, -.9)) * c.base), you = mt2((1 + g.got) * c.base), left = g.red <= -1 ? tr2(' (10% left)', ' (10% बाकी)') : '';
+      return h('li', { class: g.ok === null ? '' : g.ok ? 'good' : 'bad', title: g.red <= -1 ? tr2('Counted as met when 10% or less of the base-year emissions is left. This is our rule.', 'आधार वर्ष के उत्सर्जन का 10% या कम बचे तो पूरा मानते हैं। यह हमारा नियम है।') : '' },
+        h('b', {}, goalName(c, g)), h('em', {}, g.ok === null ? t().afterNote : (g.ok ? '✓ ' : '✕ ') + (g.ok ? t().met : t().notMet)),
+        h('span', {}, tr2(`At most ${most}${left}, ${g.ok === null ? 'in 2050 you: ' : 'you: '}${you}`, `सीमा ${most}${left}, ${g.ok === null ? '2050 में आप: ' : 'आप: '}${you}`))); }));
+  }
+  const goalHead = (c, goals) => S.game && gameOf(c).goals[0].id ? tr2('Goals for 2050, set by us', '2050 के लक्ष्य, हमारे बनाए') : goals.length > 1 ? tr2("The city's goals", 'शहर के लक्ष्य') : tr2("The city's goal", 'शहर का लक्ष्य');
+  // each source now, against the same year with no action (every choice at level 1)
+  function partsList(c, r) {
+    const none = M.compute(c, D.nat, defaults(), S.year).parts, end = M.compute(c, D.nat, defaults(), 2050).parts, top = Math.max(...Object.values(end), ...Object.values(r.parts), .001), was = S.bars || {}; S.bars = {};
+    return h('div', { class: 'pl' }, h('div', { class: 'ph' }, h('h3', {}, tr2('Breakdown', 'हिस्से'), h('small', {}, ' ' + S.year)), h('span', {}, tr2('Mt, and vs no action', 'मि.टन, और बिना बदलाव से'))),
+      Object.entries(r.parts).filter(([k]) => !(k === 'waste' && c.levers.waste.disabled)).map(([k, v]) => {
+        const d = v - none[k], w = 100 * v / top, i = h('i', { style: `width:${w}%` }), n = Math.abs(d) < .005 ? '0' : (d > 0 ? '+' : '−') + fmt(Math.abs(d), 2); S.bars[k] = w;
+        if (was[k] !== undefined && Math.abs(was[k] - w) > .1 && !S.playing && !calm() && i.animate) i.animate([{ width: was[k] + '%' }, { width: w + '%' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        return h('div', { class: 'pr' }, h('span', {}, t().parts[k]), h('div', { class: 'pt', 'aria-hidden': 'true' }, h('i', { class: 'no', style: `width:${100 * none[k] / top}%` }), i), h('b', {}, fmt(v, 2)), h('em', { class: n === '0' ? '' : d > 0 ? 'bad' : 'good' }, n)); }));
+  }
   function bests() { try { return JSON.parse(localStorage.getItem('game2050')) || {}; } catch (e) { return S.bests || {}; } }
   function keepBest(c, stars, pts) { const b = bests(), o = b[c.key]; if (!stars || o && (o[0] > stars || o[0] === stars && o[1] <= pts)) return; b[c.key] = [stars, pts]; S.bests = b; try { localStorage.setItem('game2050', JSON.stringify(b)); } catch (e) {} }
 
@@ -10521,20 +10544,10 @@ window.COAL = {"name": "North Chirimiri", "state": "Chhattisgarh", "lat": 23.21,
       S.set.cooking > 1 && r.total > M.compute(c, D.nat, Object.assign({}, S.set, { cooking: 1 }), S.year).total + 0.05 ? h('div', { class: 'kpi-note' }, t().cookNote) : null));
     hud(r);
     // goals list
-    el.append(h('div', { class: 'card' }, h('h3', {}, S.game && gameOf(c).goals[0].id ? tr2('Game goals, set by us', 'खेल के लक्ष्य, हमारे बनाए') : t().goals, h('small', {}, lang === 'hi' ? ` ${c.baseYear} की तुलना में` : ` vs ${c.baseYear}`)),
-      h('ul', { class: 'goals' }, goals.map(g => h('li', { class: g.ok === null ? '' : g.ok ? 'good' : 'bad' },
-        h('span', { class: 'gy' }, g.y), h('span', { class: 'gt' }, g.red <= -1 ? t().netZero : g.id ? goalName(c, g) : `${t().target} ${pct(g.red)}`),
-        h('span', { class: 'gv', title: g.red <= -1 ? (lang === 'hi' ? 'आधार वर्ष के उत्सर्जन का 10% या कम बचे तो पूरा मानते हैं। यह हमारा नियम है।' : 'Counted as met when 10% or less of the base-year emissions is left. This is our rule.') : '' }, g.y > 2050 ? t().afterNote : [h('span', { class: 'gp' }, pct(g.got)), h('b', {}, g.ok ? t().met : t().notMet), g.near ? h('small', { class: 'left' }, t().nearNote(fmt((1 + g.got) * c.base, (1 + g.got) * c.base < .1 ? 2 : 1))) : '']))))));
+    el.append(h('div', { class: 'card' }, h('h3', {}, goalHead(c, goals)), goalList(c, goals)), h('div', { class: 'card bd' }, partsList(c, r)));
     // chart
     el.append(h('div', { class: 'card cc' }, chart(c)));
-    // breakdown bars
-    // whole-number shares that always add up to 100
-    const parts = r.parts, share = {}; { const E = Object.entries(parts).map(([k, v]) => [k, r.total > 0 ? 100 * v / r.total : 0]); let left = r.total > 0 ? 100 : 0; for (const [k, v] of E) { share[k] = Math.floor(v); left -= share[k]; } for (const [k] of E.sort((a, b) => b[1] % 1 - a[1] % 1)) if (left > 0) { share[k]++; left--; } }
-    el.append(h('div', { class: 'card bd' }, h('h3', {}, t().breakdown, h('small', {}, ` ${S.year}`)), h('p', { class: 'bdsub' }, t().bdsub(fmt(r.total, 2))),
-      h('div', { class: 'ers' }, Object.entries(parts).filter(([k]) => !(k === 'waste' && c.levers.waste.disabled)).map(([k, v]) => { const w = r.total > 0 ? 100 * v / r.total : 0, i = h('i', { style: `width:${w}%` }), was = S.bars && S.bars[k]; (S.nb = S.nb || {})[k] = w;
-        if (was !== undefined && was !== null && !calm() && i.animate) i.animate([{ width: was + '%' }, { width: w + '%' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
-        return h('div', { class: 'er' + (v < 0.005 ? ' nil' : '') }, h('span', { class: 'el' }, t().parts[k]), h('span', { class: 'em' }, `${fmt(v, 2)} ${lang === 'hi' ? 'मि.टन' : 'Mt'}`), h('b', { class: 'es' }, share[k] + '%'), h('span', { class: 'et' }, i)); }))));
-    S.bars = S.nb; S.nb = null; S.plot.draw();
+    S.plot.draw();
     // plan check
     const r3 = M.compute(c, D.nat, { power: 3, efficiency: 3, cooking: 3, travel: 3, ev: 3, waste: 3 }, 2050);
     const best = c.plan.scenarios.filter(s => /ambitious|net-zero/i.test(s[0]))[0] || c.plan.scenarios[c.plan.scenarios.length - 1];
