@@ -391,11 +391,17 @@ blockquote{border:0!important;padding-left:0!important}.conf{background:none!imp
 @media (min-width:1100px) and (min-height:560px) and (max-height:799px){[data-view=city] .levers{gap:4px}[data-view=city] .lever{padding:3px 10px}[data-view=city] .lever .lv-steps{margin:3px 0 2px}[data-view=city] .lever .lv-note{min-height:30px}}
 .brand .logo{width:42px;height:42px}
 .gl{list-style:none;margin:0;padding:0}.gl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:3px 0;border-top:1px solid var(--hr,#dfe4dd);font-size:13px;line-height:1.25}.gl li:first-child{border-top:0}.gl b{font-weight:600}.gl em{font-style:normal;font-weight:600;color:var(--muted);white-space:nowrap}.gl .good em,.pr .good{color:#2f6b45}.gl .bad em,.pr .bad{color:var(--find)}.gl span{grid-column:1/-1;font-size:12px;color:var(--muted)}
-.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;white-space:nowrap}.cockpit .ph h3{margin:0}.ph span{font-size:12px;color:var(--muted)}.pr{display:grid;grid-template-columns:106px minmax(16px,1fr) 34px 38px;gap:0 6px;align-items:center;font-size:12.5px;line-height:17px;white-space:nowrap}.pr b,.pr em{text-align:right;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.pr em{color:var(--muted)}.pt{position:relative;height:8px}.pt i{position:absolute;inset:0 auto 0 0;background:#1d4a40}.pt .no{background:#17231f;opacity:.17}
-@media (max-width:1099px){.gl li,.pr{font-size:14px}.pr{line-height:23px;grid-template-columns:124px minmax(16px,1fr) 40px 46px}}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;white-space:nowrap}.cockpit .ph h3{margin:0}.ph span{font-size:12px;color:var(--muted)}.pr{display:grid;grid-template-columns:119px minmax(16px,1fr) 34px 38px;gap:0 6px;align-items:center;font-size:12.5px;line-height:17px;white-space:nowrap}.pr b,.pr em{text-align:right;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}.pr em{color:var(--muted)}.pt{position:relative;height:8px}.pt i{position:absolute;inset:0 auto 0 0}
+.sbar{display:flex;gap:2px;height:10px;margin:3px 0 6px;border-radius:3px;overflow:hidden}.sbar i{flex:0 1 0;min-width:0}.sbar .nil{display:none}
+.c-buildingsElec{background:var(--c1,#1d4a40)}.c-buildingsFuel{background:#5f9886}.c-cookingElec{background:#9cc3b5}.c-transportFuel{background:#e0a02a}.c-transportElec{background:#f0cf83}.c-waste{background:#b9806b}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}.pt .no{opacity:.28}.gl .why{color:var(--ink)}
+@media (max-width:1099px){.gl li,.pr{font-size:14px}.pr{line-height:23px;grid-template-columns:138px minmax(16px,1fr) 40px 46px}}
 @media (min-width:1100px) and (max-height:799px){.cockpit .card.cc{flex-basis:186px}.cockpit .gl li{padding:1px 0 2px;line-height:1.2}.cockpit .pr{line-height:15px}.cockpit .kpi{padding-top:8px!important;padding-bottom:8px!important}}
 @media (min-width:1100px) and (max-height:699px){.cockpit{gap:4px!important}.cockpit .legend{line-height:1.3}.cockpit .verdict{margin-top:0!important}}
 @media (min-width:1100px){.cockpit .card.bd{flex:none;display:block;container-type:normal}}
+
+@media (min-width:1100px) and (max-height:799px){.cockpit .card.cc{flex-basis:164px}.cockpit .sbar{height:8px;margin:1px 0 3px}.cockpit .gl span{line-height:1.15}}
+@media (min-width:1100px) and (max-height:699px){.cockpit .card.cc{flex-basis:146px}.cockpit .pr{line-height:14px}.cockpit .gl .bad+.bad:not(:last-child) .why{display:none}}
 
 /* ---- the city runs under the panels, and the panels are glass ---- */
 @media (min-width:1100px) and (min-height:560px){
@@ -10180,21 +10186,31 @@ window.DATA = {
   const mt2 = v => fmt(Math.max(0, v), 2) + tr2(' Mt', ' मि.टन');
   const goalName = (c, g) => g.id === 'plan' ? tr2("Match the city's own plan", 'शहर की योजना जितना') : g.id === 'base' ? tr2(`Stay below ${c.baseYear}`, `${c.baseYear} से कम`)
     : (g.id ? '' : g.y + ': ') + (g.red <= -1 ? tr2('net zero', 'नेट ज़ीरो') : tr2(`${g.id ? 'Cut' : 'cut'} ${Math.round(-g.red * 100)}% from ${c.baseYear}`, `${c.baseYear} से ${Math.round(-g.red * 100)}% कम`));
+  // why a goal is missed: before 2050 the changes are only part done; in 2050 it is whatever is left
+  function whyMissed(c, y) {
+    if (LEVERS.every(k => S.set[k] === 1 || c.levers[k].disabled)) return '';
+    const r = M.compute(c, D.nat, S.set, y), p = Math.round(100 * r.trace.r), [k, v] = Object.entries(r.parts).sort((a, b) => b[1] - a[1])[0];
+    return p < 100 ? tr2(`Only ${p}% of your changes are in place by ${y}`, `${y} तक आपके सिर्फ़ ${p}% बदलाव हो पाते हैं`) : tr2(`Biggest source left: ${t().parts[k]}, ${mt2(v)}`, `सबसे बड़ा बचा स्रोत: ${t().parts[k]}, ${mt2(v)}`);
+  }
   function goalList(c, goals) {
-    return h('ol', { class: 'gl' }, goals.map(g => { const most = mt2((1 + Math.max(g.red, -.9)) * c.base), you = mt2((1 + g.got) * c.base), left = g.red <= -1 ? tr2(' (10% left)', ' (10% बाकी)') : '';
+    const told = {};
+    return h('ol', { class: 'gl' }, goals.map(g => { const most = mt2((1 + Math.max(g.red, -.9)) * c.base), you = mt2((1 + g.got) * c.base), left = g.red <= -1 ? tr2(' (10% left)', ' (10% बाकी)') : '', why = g.ok === false && !told[g.y] ? whyMissed(c, g.y) : ''; told[g.y] = told[g.y] || why;
       return h('li', { class: g.ok === null ? '' : g.ok ? 'good' : 'bad', title: g.red <= -1 ? tr2('Counted as met when 10% or less of the base-year emissions is left. This is our rule.', 'आधार वर्ष के उत्सर्जन का 10% या कम बचे तो पूरा मानते हैं। यह हमारा नियम है।') : '' },
         h('b', {}, goalName(c, g)), h('em', {}, g.ok === null ? t().afterNote : (g.ok ? '✓ ' : '✕ ') + (g.ok ? t().met : t().notMet)),
-        h('span', {}, tr2(`At most ${most}${left}, ${g.ok === null ? 'in 2050 you: ' : 'you: '}${you}`, `सीमा ${most}${left}, ${g.ok === null ? '2050 में आप: ' : 'आप: '}${you}`))); }));
+        h('span', {}, tr2(`At most ${most}${left}, ${g.ok === null ? 'in 2050 you: ' : 'you: '}${you}`, `सीमा ${most}${left}, ${g.ok === null ? '2050 में आप: ' : 'आप: '}${you}`)), why ? h('span', { class: 'why' }, why) : ''); }));
   }
   const goalHead = (c, goals) => S.game && gameOf(c).goals[0].id ? tr2('Goals for 2050, set by us', '2050 के लक्ष्य, हमारे बनाए') : goals.length > 1 ? tr2("The city's goals", 'शहर के लक्ष्य') : tr2("The city's goal", 'शहर का लक्ष्य');
   // each source now, against the same year with no action (every choice at level 1)
   function partsList(c, r) {
-    const none = M.compute(c, D.nat, defaults(), S.year).parts, end = M.compute(c, D.nat, defaults(), 2050).parts, top = Math.max(...Object.values(end), ...Object.values(r.parts), .001), was = S.bars || {}; S.bars = {};
-    return h('div', { class: 'pl' }, h('div', { class: 'ph' }, h('h3', {}, tr2('Breakdown', 'हिस्से'), h('small', {}, ' ' + S.year)), h('span', {}, tr2('Mt, and vs no action', 'मि.टन, और बिना बदलाव से'))),
+    const none = M.compute(c, D.nat, defaults(), S.year).parts, end = M.compute(c, D.nat, defaults(), 2050).parts, top = Math.max(...Object.values(end), ...Object.values(r.parts), .001), was = S.bars || {}, sh0 = S.shares || {}; S.bars = {}; S.shares = {};
+    const move = (i, a, b) => { if (!S.playing && !calm() && i.animate) i.animate([a, b], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
+    // one bar for the whole year, a colour for each source; the rows below use the same colours
+    const whole = h('div', { class: 'sbar', 'aria-hidden': 'true' }, Object.entries(r.parts).map(([k, v]) => { const q = r.total > .005 ? 100 * v / r.total : 0, i = h('i', { class: 'c-' + k + (q < .05 ? ' nil' : ''), style: `flex-grow:${q}`, title: `${t().parts[k]} ${Math.round(q)}%` }); S.shares[k] = q; if (sh0[k] !== undefined && Math.abs(sh0[k] - q) > .1) move(i, { flexGrow: sh0[k] }, { flexGrow: q }); return i; }));
+    return h('div', { class: 'pl' }, h('div', { class: 'ph' }, h('h3', {}, tr2('Breakdown', 'हिस्से'), h('small', {}, ' ' + S.year)), h('span', {}, tr2('Mt, and vs no action', 'मि.टन, और बिना बदलाव से'))), whole,
       Object.entries(r.parts).filter(([k]) => !(k === 'waste' && c.levers.waste.disabled)).map(([k, v]) => {
-        const d = v - none[k], w = 100 * v / top, i = h('i', { style: `width:${w}%` }), n = Math.abs(d) < .005 ? '0' : (d > 0 ? '+' : '−') + fmt(Math.abs(d), 2); S.bars[k] = w;
-        if (was[k] !== undefined && Math.abs(was[k] - w) > .1 && !S.playing && !calm() && i.animate) i.animate([{ width: was[k] + '%' }, { width: w + '%' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
-        return h('div', { class: 'pr' }, h('span', {}, t().parts[k]), h('div', { class: 'pt', 'aria-hidden': 'true' }, h('i', { class: 'no', style: `width:${100 * none[k] / top}%` }), i), h('b', {}, fmt(v, 2)), h('em', { class: n === '0' ? '' : d > 0 ? 'bad' : 'good' }, n)); }));
+        const d = v - none[k], w = 100 * v / top, i = h('i', { class: 'c-' + k, style: `width:${w}%` }), n = Math.abs(d) < .005 ? '0' : (d > 0 ? '+' : '−') + fmt(Math.abs(d), 2); S.bars[k] = w;
+        if (was[k] !== undefined && Math.abs(was[k] - w) > .1) move(i, { width: was[k] + '%' }, { width: w + '%' });
+        return h('div', { class: 'pr' }, h('span', {}, h('i', { class: 'dot c-' + k }), t().parts[k]), h('div', { class: 'pt', 'aria-hidden': 'true' }, h('i', { class: 'no c-' + k, style: `width:${100 * none[k] / top}%` }), i), h('b', {}, fmt(v, 2)), h('em', { class: n === '0' ? '' : d > 0 ? 'bad' : 'good' }, n)); }));
   }
   function bests() { try { return JSON.parse(localStorage.getItem('game2050')) || {}; } catch (e) { return S.bests || {}; } }
   function keepBest(c, stars, pts) { const b = bests(), o = b[c.key]; if (!stars || o && (o[0] > stars || o[0] === stars && o[1] <= pts)) return; b[c.key] = [stars, pts]; S.bests = b; try { localStorage.setItem('game2050', JSON.stringify(b)); } catch (e) {} }
