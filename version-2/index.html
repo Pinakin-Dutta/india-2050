@@ -9956,7 +9956,7 @@ window.DATA = {
       d0.call(this, dt); };
     T.zoomInput = function (cv) {
       const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-      cv.addEventListener('wheel', e => { e.preventDefault(); const d = cl(e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 300 : 1), -160, 160); this.zoomBy(Math.exp(-d * (e.ctrlKey ? .01 : .0017)), ...at(e)); }, { passive: false });
+      cv.addEventListener('wheel', e => { if (!cv.closest('[data-view=city]')) return; e.preventDefault(); const d = cl(e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 300 : 1), -160, 160); this.zoomBy(Math.exp(-d * (e.ctrlKey ? .01 : .0017)), ...at(e)); }, { passive: false });
       let p = null; const two = t => { const a = at(t[0]), b = at(t[1]); return [Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
       cv.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); this.pinch = true; this.calmFocus(); this.zt = null; p = two(e.touches); } }, { passive: false });
       cv.addEventListener('touchmove', e => { if (e.touches.length !== 2 || !p) return; e.preventDefault(); const q = two(e.touches), n = this.zoomEnds(), z = cl((this.zoom || 1) * q[0] / p[0], n[0], n[1]); this.setScale(z, p[1], p[2]); this.look(this.pan + q[1] - p[1], this.pany + q[2] - p[2]); this.mixed = true; this.zAt = performance.now(); this.c.style.touchAction = z > 1.02 ? 'none' : 'pan-y'; p = q; }, { passive: false });
