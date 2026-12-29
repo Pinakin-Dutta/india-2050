@@ -9770,9 +9770,21 @@ window.DATA = {
     S.byDepth = function () { const I = this.items; if (this.dOf !== I || this.dN !== I.length) { this.dOf = I; this.dN = I.length; for (const o of I) o.row = [o.x + o.y + (o.dz || 0), o]; const D = [...I].sort((a, b) => a.row[0] - b.row[0]); for (const o of D) o.low = this.lies(o); this.dL = D.filter(o => !o.low); this.dG = D.filter(o => o.low); } return this.dL; };
     const draw0 = S.draw; S.draw = function (dt) { const t0 = performance.now(); this.spent = this.short = 0; this.room = t0 - (this.lastAt || 0) > 120 ? 80 : 12; this.cache.city = this.k; draw0.call(this, dt); this.lastAt = t0; const q = this.cache; if (q.prev && !this.short) { drop(q.prev); q.prev = null; } q.quiet = (q.quiet || 0) + 1; if (q.loose && q.loose.length) pack(q); };
   }
+  /* ---------- a gentle outline round every object, drawn once into its own picture ---------- */
+  {
+    const JOIN = /^(deck|wb|wf|brail)/, NONE = /^(wire|sl[lrcd])/, FINE = /^(p-?\d|pl\d|tp\d|lamp|mast|pyl|fpole|chat|rock|bike|cow)/, pads = {}, S2 = CityScene.prototype, sprite0 = S2.sprite, d = Math.SQRT1_2;
+    const pad = (n, soft, w, h) => { const q = pads[n + soft] = pads[n + soft] || document.createElement('canvas'); const g = q.getContext('2d', { willReadFrequently: soft }); if (q.width < w || q.height < h) { q.width = Math.max(q.width, w); q.height = Math.max(q.height, h); } g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); return g; };
+    const edge = (K, key) => { const c = K.c, cv = c.canvas, w = cv.width, h = cv.height, soft = !!(c.getContextAttributes && c.getContextAttributes().willReadFrequently), g = pad('a', soft, w, h), fine = FINE.test(key), t = Math.min(1.6, Math.max(.8, K.s * (fine ? .6 : .9)));
+      // pieces that join end to end only get a line along their sides, so no joints show
+      const side = JOIN.test(key) ? (/x(\||$)/.test(key) ? [[-.87, .5], [.87, -.5]] : [[.87, .5], [-.87, -.5]]) : fine ? [[d, d], [-d, d], [d, -d], [-d, -d]] : [[1, 0], [-1, 0], [0, 1], [0, -1], [d, d], [-d, d], [d, -d], [-d, -d]];
+      for (const [x, y] of side) g.drawImage(cv, x * t, y * t);
+      g.globalCompositeOperation = 'destination-out'; g.drawImage(cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#4a3a44'; g.fillRect(0, 0, w, h);
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = fine ? .28 : .6; c.drawImage(g.canvas, 0, 0, w, h, 0, 0, w, h); c.restore(); };
+    S2.sprite = function (key, b, fn) { return sprite0.call(this, key, b, NONE.test(key) ? fn : K => { fn(K); edge(K, key); }); };
+  }
   /* ---------- after a choice: what changed gets a thin outline for about a second ---------- */
   {
-    const KEYS = ['power', 'efficiency', 'cooking', 'travel', 'ev', 'waste'], HOLD = .6, IN = .12, OUT = .5, SOFT = .6;
+    const KEYS = ['power', 'efficiency', 'cooking', 'travel', 'ev', 'waste'], HOLD = .6, IN = .12, OUT = .5, SOFT = .85;
     // what an item looks like now: there or not, its drawing, and how much smoke it gives
     const look = o => (o.on && !o.on() ? '0' : '1') + '|' + (o.v ? o.v() : '') + '|' + (o.smoke ? o.smoke().map(e => Math.ceil(e.rate * 1.6)).join() : '');
     const setState0 = S.setState; S.setState = function (st) {
@@ -9800,7 +9812,7 @@ window.DATA = {
       const x = m.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.setTransform(k, 0, 0, k, 0, 0); const keep = this.ctx; this.ctx = x; let any = false;
       for (const o of seq) { if (o.puff || o.draw || !o.b) continue; const on = isHit(f, o); if (!on && !any) continue; if (on) any = true; x.globalCompositeOperation = on ? 'source-over' : 'destination-out'; x.globalAlpha = o.alpha === undefined ? 1 : o.alpha; this.put(o, o.v ? o.v() : '', o.g === undefined || o.g >= 1 ? 1 : o.g); }
       this.ctx = keep; x.globalAlpha = 1;
-      const y = v.getContext('2d'), rim = (small(f) ? 1.3 : 1.05) * cl(this.scale * 1.1, .45, 1) * k, tone = f.ev && !f.ride ? (this.eve ? '#a9e6c8' : '#2f9a6c') : this.eve ? '#f3dca0' : '#d98a3a'; y.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, w, h);
+      const y = v.getContext('2d'), rim = (small(f) ? 1.75 : 1.5) * cl(this.scale * 1.1, .45, 1) * k, tone = f.ev && !f.ride ? (this.eve ? '#a9e6c8' : '#189a63') : this.eve ? '#ffdf90' : '#ea8722'; y.setTransform(1, 0, 0, 1, 0, 0); y.globalAlpha = 1; y.globalCompositeOperation = 'source-over'; y.clearRect(0, 0, w, h);
       for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) y.drawImage(m, p * rim, q * rim);
       y.globalCompositeOperation = 'source-in'; y.fillStyle = tone; y.fillRect(0, 0, w, h); // a thin line round it
       y.globalCompositeOperation = 'destination-out'; y.drawImage(m, 0, 0); // only the line: the rest of the picture is left alone
